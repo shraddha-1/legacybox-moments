@@ -29,6 +29,12 @@ Tapes to look at: **1** mixed confidence plus a year from the label · **2** not
 
 Bottom-right, labelled "Preview": iPad landscape, iPad portrait, iPhone, Full width. The app runs in an `<iframe>` at the real device size, scaled with `transform: scale()` to fit your window inside a plain rounded device outline (no fake browser bar), so its responsive layout reacts exactly as on the device. The choice lives in the URL (`?device=ipad-landscape|ipad-portrait|iphone|full`), so you can send a link. The default is iPad landscape on windows wider than 1300px, otherwise full width. On a real touch device with a small screen the switcher is not shown at all. Inside the iframe (`?frame=1`) it is hidden so it never nests. Switching device reloads the page; your changes are kept in `localStorage`.
 
+## Publish on GitHub Pages
+
+A workflow ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)) lints, tests, builds and deploys on every push to `main`. One-time setup: in the repo go to **Settings → Pages → Build and deployment → Source: GitHub Actions**. The site is then at `https://<user>.github.io/<repo>/`.
+
+How it works on a project subpath: the workflow sets `BASE_PATH=/<repo>/`, which Vite uses as `base` (the router, photos and logo follow `import.meta.env.BASE_URL`). Pages has no server routing, so the build also emits a `404.html` that redirects a deep link such as `/tape/1` to the app and `index.html` restores the path. To preview a Pages build locally: `BASE_PATH=/legacybox-moments/ npm run build`.
+
 ## The five states
 
 | State | Shows | Actions |

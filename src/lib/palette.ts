@@ -29,5 +29,5 @@ function hash(s: string) {
 
 export function imageFor(seed: string): string {
   const id = THEMED[seed] ?? FALLBACK[hash(seed) % FALLBACK.length]
-  return `/placeholders/i${id}.jpg`
+  return `${import.meta.env.BASE_URL}placeholders/i${id}.jpg`
 }

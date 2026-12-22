@@ -35,7 +35,8 @@ export function DeviceFrame({ device }: { device: DeviceId }) {
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin || e.data?.type !== 'lb-route') return
       const url = new URL(window.location.href)
-      url.pathname = String(e.data.path)
+      // the app inside reports its route without the site's base path (e.g. /repo)
+      url.pathname = import.meta.env.BASE_URL.replace(/\/$/, '') + String(e.data.path)
       url.search = ''
       url.searchParams.set('device', device)
       window.history.replaceState(null, '', url)

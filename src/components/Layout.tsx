@@ -37,7 +37,7 @@ export function Layout() {
         className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line p-3 md:sticky md:top-0 md:h-screen md:w-44 md:self-start md:overflow-y-auto lg:w-60 md:flex-col md:items-stretch md:border-r md:border-b-0 md:p-3 lg:p-5"
       >
         <p className="flex items-center gap-3 px-3 text-xl font-bold md:mb-4 md:pt-1 lg:px-4">
-          <img src="/logo.png" alt="" className="size-8 rounded-lg" />
+          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" className="size-8 rounded-lg" />
           Legacybox
         </p>
         {NAV.map((item) => (

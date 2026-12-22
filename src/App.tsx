@@ -76,7 +76,7 @@ export default function App() {
     )
   }
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
       {IS_FRAME ? <RouteReporter /> : showSwitcher && <KeepDeviceInUrl device={device} />}
       <AppRoutes />
       {showSwitcher && <DeviceSwitcher device={device} onChange={switchDevice} />}
