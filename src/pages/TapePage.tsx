@@ -49,6 +49,7 @@ function TapeView({ tape }: { tape: Tape }) {
   const [showHidden, setShowHidden] = useState(false)
   const [adding, setAdding] = useState(false)
   const [describing, setDescribing] = useState(false)
+  const [asked, setAsked] = useState<string[]>([])
   const addButton = useRef<HTMLButtonElement>(null)
   const addName = useRef<HTMLInputElement>(null)
   const describeButton = useRef<HTMLButtonElement>(null)
@@ -145,7 +146,7 @@ function TapeView({ tape }: { tape: Tape }) {
             <div className="mt-5">
               <TapeTitle tape={tape} />
               <p className="mt-2 text-lg text-muted">
-                {[tape.year?.text, formatLong(tape.lengthS)].filter(Boolean).join(' · ')}
+                {[tape.year?.text, formatLong(tape.lengthS), isPrivate && 'Only you can see this tape'].filter(Boolean).join(' · ')}
               </p>
 
               <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -171,13 +172,6 @@ function TapeView({ tape }: { tape: Tape }) {
                   {isPrivate ? 'Share with family' : 'Make private'}
                 </Button>
               </div>
-              {isPrivate && (
-                <p className="mt-3 inline-flex items-center gap-2 text-base text-muted">
-                  <Icon name="lock" size={20} />
-                  Private. Only you can see this tape.
-                </p>
-              )}
-
               {/* summary: only when the AI was sure, or the family wrote their own */}
               {description ? (
                 <div className="mt-6 max-w-prose">
@@ -197,6 +191,50 @@ function TapeView({ tape }: { tape: Tape }) {
                     </p>
                   </div>
                 )
+              )}
+
+              {showNotice && (
+                <div className="mt-6 max-w-[34rem] rounded-2xl border border-line bg-white p-5 sm:p-6">
+                  <p className="text-xl leading-snug">
+                    {nothingFound
+                      ? 'We didn’t find anything to suggest on this tape.'
+                      : 'We weren’t sure what’s on this tape, so we didn’t suggest anything.'}
+                  </p>
+                  <p className="mt-3 text-base text-muted">
+                    You know it better than we do. Tell us, or ask someone who was there.
+                  </p>
+                  <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                    <Button
+                      ref={describeButton}
+                      variant="primary"
+                      onClick={() => setDescribing(true)}
+                      aria-expanded={describing}
+                      className="w-full sm:w-auto"
+                    >
+                      Describe it
+                    </Button>
+                    {library.invited.map((p) => {
+                      const first = p.name.split(' ')[0]
+                      const done = asked.includes(first)
+                      return (
+                        <Button
+                          key={p.name}
+                          aria-label={`${done ? 'Asked' : 'Ask'} ${first} about ${name}`}
+                          aria-disabled={done || undefined}
+                          icon={done ? 'check' : undefined}
+                          onClick={() => {
+                            if (done) return
+                            setAsked([...asked, first])
+                            announce(`We’ll let ${first} know you’d like their help with this tape.`)
+                          }}
+                          className="w-full sm:w-auto"
+                        >
+                          {done ? `Asked ${first}` : `Ask ${first}`}
+                        </Button>
+                      )
+                    })}
+                  </div>
+                </div>
               )}
 
               {describing && (
@@ -256,26 +294,6 @@ function TapeView({ tape }: { tape: Tape }) {
             <Notice>
               <p className="text-lg font-semibold">We’re still looking at this tape.</p>
               <p className="mt-1 text-base text-muted">Moments will show up here when we’re done. You can add your own any time.</p>
-            </Notice>
-          )}
-
-          {showNotice && (
-            <Notice>
-              <p className="text-lg font-semibold">
-                {nothingFound
-                  ? 'We didn’t find anything to suggest on this tape.'
-                  : 'We weren’t sure what’s on this tape, so we didn’t suggest anything.'}
-              </p>
-              <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                <Button
-                  ref={describeButton}
-                  onClick={() => setDescribing(true)}
-                  aria-expanded={describing}
-                  className="w-full sm:w-auto"
-                >
-                  Describe it
-                </Button>
-              </div>
             </Notice>
           )}
 

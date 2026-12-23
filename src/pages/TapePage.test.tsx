@@ -68,6 +68,17 @@ describe('tape page', () => {
     expect(screen.getByRole('button', { name: 'Add a moment' })).toBeInTheDocument()
   })
 
+  it('tape 2: offers to ask the invited family, and shows the private line in the facts', async () => {
+    const user = userEvent.setup()
+    setup(2)
+    expect(screen.getByText(/You know it better than we do/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Ask Maureen about DAD - MARCH' }))
+    expect(screen.getByRole('button', { name: 'Asked Maureen about DAD - MARCH' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Ask Liam about DAD - MARCH' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Make private' }))
+    expect(screen.getByText(/Around 2003 · 48 min · Only you can see this tape/)).toBeInTheDocument()
+  })
+
   it('has no axe violations on tape 1', async () => {
     const { container } = setup(1)
     expect(await axe(container)).toHaveNoViolations()
